@@ -26,6 +26,8 @@ shell> cargo build --release
 Binaries are built and placed in `./target/release/`.
 In the documentation we use these binaries without including their (relative) path.
 Alternatively, you can use `cargo run --release --package <packageName> -- <arguments>`.
+For the Qiskit notebook workflow, prefer `cargo build --release -F rsgridsynth`
+so the compiler does not require a separately installed `gridsynth` executable.
 
 ### Gridsynth
 
@@ -55,6 +57,15 @@ we require the packages `numpy`, `matplotlib`, and `jupyter`.
 These can be installed via
 ```sh
 shell> pip install -r optional_dependencies.txt
+```
+
+For the `notebooks/qiskit_to_pbc.ipynb` workflow you also need the Rust binaries in
+`./target/release/` plus cached measurement tables in `./data/`.
+The helper below installs the Python notebook dependencies, builds the Rust binaries
+with the bundled `rsgridsynth` feature, and generates the measurement tables used by
+the notebook:
+```sh
+shell> ./scripts/setup_qiskit_to_pbc.sh
 ```
 
 Furthermore, the following commandline applications are helpful and may be required for some functionality:

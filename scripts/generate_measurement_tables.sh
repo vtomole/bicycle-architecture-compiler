@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Copyright contributors to the Bicycle Architecture Compiler project
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,9 +26,10 @@ set -euo pipefail
 # Change to this script's directory
 cd "$(dirname "$0")" || exit
 
-# Build binaries. Only prints output on failure
-if ! cargo build --release > /dev/null 2>&1; then
-    echo "Error: `cargo build` failed."
+# Build binaries with the bundled gridsynth implementation so notebook users do not
+# need a separate system-level `gridsynth` executable.
+if ! cargo build --release -F rsgridsynth > /dev/null 2>&1; then
+    echo "Error: `cargo build --release -F rsgridsynth` failed."
     exit 1
 fi
 

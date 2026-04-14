@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+limit_mb="$(git config --get hooks.maxfilesizemb || echo 10)"
+
+case "$limit_mb" in
+    ''|*[!0-9]*)
+        echo "Invalid hooks.maxfilesizemb value: $limit_mb" >&2
+        exit 1
+        ;;
+esac
+
+limit_bytes=$((limit_mb * 1024 * 1024))
+status=0
+
+while IFS= read -r path; do
+    [ -n "$path" ] || continue
+
+    # Inspect the staged blob size, not the working-tree file size.
+    size="$(git cat-file -s ":$path")"
+    if [ "$size" -gt "$limit_bytes" ]; then
+        if [ "$status" -eq 0 ]; then
+            echo "Commit blocked: staged files exceed the ${limit_mb} MiB limit." >&2
+            echo "Adjust with: git config hooks.maxfilesizemb <MiB>" >&2
+        fi
+        printf '  %s: %.2f MiB\n' "$path" "$(awk "BEGIN { print $size / 1024 / 1024 }")" >&2
+        status=1
+    fi
+done < <(git diff --cached --name-only --diff-filter=AM)
+
+exit "$status"
